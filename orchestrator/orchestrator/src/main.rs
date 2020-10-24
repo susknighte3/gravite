@@ -44,7 +44,7 @@ struct Args {
 
 lazy_static! {
     pub static ref USAGE: String = format!(
-        "Usage: {} --cosmos-key=<key> --ethereum-key=<key> --cosmos-rpc=<url> --ethereum-rpc=<url>
+    "Usage: {} --cosmos-phrase=<key> --ethereum-key=<key> --cosmos-rpc=<url> --ethereum-rpc=<url> --fees=<denom> --contract-address=<addr>
         Options:
             -h --help                 Show this screen.
             --cosmos-key=<ckey>       The Cosmos private key of the validator
@@ -58,10 +58,10 @@ lazy_static! {
             for Althea-Peggy.
             Written By: {}
             Version {}",
-        env!("CARGO_PKG_NAME"),
-        env!("CARGO_PKG_AUTHORS"),
-        env!("CARGO_PKG_VERSION"),
-    );
+            env!("CARGO_PKG_NAME"),
+            env!("CARGO_PKG_AUTHORS"),
+            env!("CARGO_PKG_VERSION"),
+        );
 }
 
 #[actix_rt::main]
