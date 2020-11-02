@@ -9,11 +9,6 @@ use web30::types::SendTxOption;
 
 /// this function generates an appropriate Ethereum transaction
 /// to submit the provided validator set and signatures.
-/// TODO this function uses the same validator set as the old and
-/// new validator set, this is because there's no actual changes to
-/// the set in testing and because there's no oracle to tell us what
-/// the old set was anyways.
-/// TODO TODO should we have an oracle for the old set or look in the chain?
 pub async fn send_eth_valset_update(
     new_valset: Valset,
     old_valset: Valset,
@@ -23,8 +18,8 @@ pub async fn send_eth_valset_update(
     peggy_contract_address: EthAddress,
     our_eth_key: EthPrivateKey,
 ) -> Result<(), OrchestratorError> {
-    let (old_addresses, old_powers) = old_valset.filter_empty_addresses()?;
-    let (new_addresses, new_powers) = new_valset.filter_empty_addresses()?;
+    let (old_addresses, old_powers) = old_valset.filter_empty_addresses();
+    let (new_addresses, new_powers) = new_valset.filter_empty_addresses();
     let old_nonce = old_valset.nonce;
     let new_nonce = new_valset.nonce;
     assert!(new_nonce > old_nonce);
@@ -34,7 +29,7 @@ pub async fn send_eth_valset_update(
         old_nonce, new_nonce
     );
 
-    let sig_data = new_valset.order_sigs(confirms)?;
+    let sig_data = new_valset.order_valset_sigs(confirms)?;
     let sig_arrays = to_arrays(sig_data);
 
     // Solidity function signature
@@ -81,7 +76,6 @@ pub async fn send_eth_valset_update(
     // in the future as many independent relayers racing to update the same thing will hopefully
     // be the common case.
     web3.wait_for_transaction(tx, timeout, None).await?;
-    // TODO why do we eventually succeed when we keep trying in my test case? maybe just geth being slow?
 
     let last_nonce = get_valset_nonce(peggy_contract_address, eth_address, web3).await?;
     if last_nonce != new_nonce.into() {
@@ -89,7 +83,6 @@ pub async fn send_eth_valset_update(
             "Current nonce is {} expected to update to nonce {}",
             last_nonce, new_nonce
         );
-    //return Err(OrchestratorError::FailedToUpdateValset);
     } else {
         info!(
             "Successfully updated Valset with new Nonce {:?}",
