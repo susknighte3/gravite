@@ -4,31 +4,16 @@ version = "0.1.0"
 authors = ["Justin Kilpatrick <justin@althea.net>"]
 edition = "2018"
 
-# run the orchestrator by default
-default-run = "orchestrator"
+[lib]
+name = "orchestrator"
+path = "src/lib.rs"
 
-# combined relayer / validator oracle performs both tasks involving relaying
-# and validator specific oracle tasks.
 [[bin]]
 name = "orchestrator"
-path = "src/orchestrator.rs"
-
-# Used by clients to send tokens across the bridge in both directions
-[[bin]]
-name = "peggy-client"
-path = "src/client.rs"
-
-# used by validators to assist with bootstrapping a chain
-[[bin]]
-name = "register-eth-key"
-path = "src/register-eth-key.rs"
-
-# used to run integration tests
-[[bin]]
-name = "test-runner"
-path = "src/test_runner.rs"
+path = "src/main.rs"
 
 [dependencies]
+relayer = {path = "../relayer/"}
 ethereum_peggy = {path = "../ethereum_peggy"}
 cosmos_peggy = {path = "../cosmos_peggy"}
 peggy_utils = {path = "../peggy_utils"}
