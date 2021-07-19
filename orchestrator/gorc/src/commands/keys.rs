@@ -1,5 +1,3 @@
-//! `keys` subcommand
-
 mod cosmos;
 mod eth;
 
